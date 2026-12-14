@@ -16,13 +16,13 @@
 
 - `router.md`：轻量统一入口，也是唯一的常驻必读文件。它按「当前意图需要什么保障」把请求分到 7 条路线（Direct 答、Research 查、Writing 写、Engineering 造、Operate 办、Media 生成、Think 想），并按当前意图动态切换；同时内含所有路由都要遵守的基础底线（Base Rules，其中优先级一条把 router 和 `.local/prefs.json` 定位为“你通过用户级入口下达的常驻指令”，你当前会话说的话可以覆盖它；项目文件可以补充项目约定或更严格的限制，但不能放宽模型选择、派活及数量、额度、权限和审批闸门，冲突时取更严的一方。这样写是顺着各运行环境“用户指令高于项目文件”的层级，而不是声称压过运行环境，模型就不用每次裁决冲突；包括外部操作的底线：只做用户点名的那件事、超出就先问、做完核对结果）和回复语言/风格规则（Response Layer）。以前拆在 `common.md`、`response/default.md` 里，模型经常只读 router 就开工、漏读这两个文件，所以合并进来，一次读全。
 - 回复语言：默认跟随用户当前消息的语言，不再写死中文。长期的语言/语气偏好写进 `.local/prefs.json` 的 `response_style`（一句话）；只有扮演人设这类长内容才写进 `.local/response-profile.md` 并用 `response_profile` 登记（模板见 `config/response-profile.example.md`）。`prefs.json` 是专门给偏好用的小文件，模型用 `tools/runtime_state.py pick` 只取当前需要的键，不整份读；以前偏好放在 30 KB 的 `state.json` 里，模型一读就把大量无关运行时缓存带进上下文，所以单独拆出来。
-- `models/high.md`：只服务 Engineering 路径；普通问答和单纯 Skill 执行不再默认加载。只读分析读它就够了；要改文件、跑会产生副作用的命令或派审查时，再读 `models/high-gates.md`（需求台账、清理、交叉审查、交付门槛）。
+- `models/high.md`：只服务 Engineering 路径；普通问答和单纯 Skill 执行不再默认加载。只读分析读它就够了；要改文件、跑会产生副作用的命令或派审查时，再读 `models/high-gates.md`（需求核对、清理、交叉审查、交付门槛）。
 - `models/scout.md`：只用于被委派的上下文收集、仓库侦查和低风险机械任务；超出委派范围后回到 router 重新选路，而不是默认跳 High。
 - `skills/` / `capabilities/`：按触发条件加载的专业流程；禁止为了“可能有用”而全量塞入上下文。
 - `capabilities/runtime.md`：只有需要 runtime registry、本机 discovery、共享 `.local` 状态时才加载。
 - `capabilities/skill-maintenance.md`：只有创建、修改、重命名、删除、部署或同步 Skill 时才加载；正常执行 Skill 不需要它。
-- `capabilities/windows-shell.md`：只在原生 Windows 上跑命令时加载（mac/Linux 不触发）。防「被 PowerShell 咬」：非平凡的 PowerShell 一律先落盘成 `.ps1` 再 `pwsh -File` 执行，禁止 `-Command`/`bash -c`/`cmd /c` 内联拼命令；原生命令参数单引号或 `--%`；Git Bash 调 Windows 程序注意 MSYS 路径改写（`MSYS_NO_PATHCONV=1`）；一旦出现解析错误立即改走落盘，不反复换引号。默认 shell 换成 Git Bash 属于持久配置，AI 只建议不自改。
-- `capabilities/drive.md`：执行改代码/配置/文件或多步任务时加载的“主动推进”规则：开工先一句话复述目标和推断出的隐含要求、不等回复直接干；可撤销的本地选择按项目惯例自己定并写进报告；验收检查没过就继续修；只在对外/不可逆操作、无依据的接口/数据模型/用户可见行为决定、需求两种读法会做出不同东西、硬闸门（安装、持久权限、高级模型派活、永久删除）时停下，并且问题一次问完、附推荐答案。它不放宽任何闸门，也不扩大范围；hotfix/test 这类刻意收窄的角色不加载它。主要为了治 GPT 系“戳一下动一下”：它严格照字面执行，所以把“何时继续”写成明确规则最有效。
+- `capabilities/windows-shell.md` 在 Windows 下遇到嵌套解释器、复杂引号、跨 shell 路径、脚本或解析失败时加载。普通命令直接用当前 shell 执行并检查退出码。
+- `capabilities/drive.md` 用于阶段相互依赖、关键选择不明确或遇到阻塞的任务。简单的本地修改直接做完并验证。只汇报影响结果、成本、风险或范围的假设。需要用户决定时，集中提问并给出建议，其他工作继续。
 - `capabilities/cleanup.md`：任何路由只要产生任务自有的临时文件/进程/端口/配置等副作用，就按需加载 ownership/cleanup 规则；Engineering 额外执行完整回归与交付规则。
 - `config/runtime-templates.json`：首次初始化的 starter runtime data；不是永久支持名单。
 - `.local/runtime.json`：当前机器 OS、路径、**动态 runtime registry**、credential locator、执行侧等本地配置；不提交。
@@ -118,7 +118,7 @@ python tools/runtime_state.py runtime add <runtime-id> \
 - **Writing**：给人读的文字：小说、角色扮演、文章、报告、文档、PPT 内容、公告、消息草稿，读 `capabilities/writing.md`。作品正文不受 `response_profile` 影响；写作项目自己的文件不算 Engineering，但仓库里的 README/注释/提示词文件算。发出去这一步归 Operate。
 - **Engineering**：真正需要仓库/项目工程流程时才读 `models/high.md`，包括实现、代码/配置修改、项目调试、架构/重构、代码审查、构建/部署变更、较重的仓库分析和实现规划。当前 runtime 没有直接暴露中央 Skill metadata 时，规划前读一次 `capabilities/skills.md`，避免 canonical Skill 静默失效。
 - **Operate**：在外部系统执行操作（发布、发送、上传、删除、合并、部署、改账号设置），读 `capabilities/operate.md`：锁定目标、能预演就预演、先知道怎么撤销、做完在目标系统里核对。底线本身在 router 的 Base Rules 里，任何路线都生效。
-- **Media**：出图、视频、架构图、数据图表：先给预览或小样，产出的素材是交付物，中间文件按 cleanup 清理。
+- **Media**：出图、视频、架构图、数据图表：批量制作成本高或风格不确定时先检查小样，产出的素材是交付物，中间文件按 cleanup 清理。
 - **Think**：用户要求帮忙做决策、评估方案、挑毛病、比较选项时：敢反驳、摆出取舍、给出推荐，不顺着说。
 - 判断不清默认 Direct；一个请求跨多类时按阶段切换（如 Research → Writing → Operate）。Skill 是各路线里用的工具，不单独成为路线。
 - **Scout**（委派模式，不是用户意图）：被委派做侦查、上下文收集、机械执行时，只读 `models/scout.md`；任务超出 Scout 委派范围时回到 router 重新判断当前 intent，不默认跳 High。
@@ -126,12 +126,12 @@ python tools/runtime_state.py runtime add <runtime-id> \
 - Skill 的创建/修改/部署维护才加载 `capabilities/skill-maintenance.md`；普通 Skill 执行不加载。
 - 需要 runtime registry、本机 discovery 或共享 `.local` 状态时才加载 `capabilities/runtime.md`。
 - MCP、搜索、交叉审查等能力继续按各自 trigger 加载，不做预加载。
-- 任何路由如果会启动任务自有进程、占用端口、修改临时配置/权限或产生临时/非请求文件，在首次副作用前加载 `capabilities/cleanup.md`；非 Engineering 只应用必要的 ownership/cleanup，Engineering 再执行完整回归与交付。
+- 任何路由如果会启动任务自有进程、占用端口、修改临时配置/权限或产生临时/非请求文件，在首次副作用前加载 `capabilities/cleanup.md`；非 Engineering 只应用必要的 ownership/cleanup，Engineering 按影响范围验证并交付。
 - 网页搜索按实际后端可用性分流：有可用平台原生搜索且无需回退时不必加载搜索策略；需要选择后端、回退或处理失败时读取 `capabilities/search.md`。
 
 ## Skill 主动推荐
 
-以前只有用户点名 Skill 才会用；现在 `router.md` 的 **Skill Offers** 规则让 AI 在开始“实质性任务”（规划、设计、开发、排查、审查、产出文件）前，先对照 Skill 索引，命中就**用一句话问你要不要用**，你同意后才加载。例如：
+以前只有用户点名 Skill 才会用；现在 `router.md` 的 **Skill Offers** 规则让 AI 在开始“实质性任务”（规划、设计、开发、排查、审查、产出文件）前，先对照 Skill 索引，只有能明显提升结果时才**用一句话问你要不要用**，你同意后才加载。例如：
 
 ```text
 你：帮我规划一下导出功能
@@ -184,11 +184,11 @@ python3 tools/skill_upstream.py adopt <name> --repo owner/repo --path <子目录
 `capabilities/cleanup.md` 分成两层理解：
 
 - **任何路由**：只要产生任务自有副作用，就使用必要的 baseline / ownership / failure-path / cleanup 规则，避免浏览器、进程、临时配置、文件残留或误删用户原有状态。
-- **Engineering**：在上述基础上执行完整的 regression、workspace hygiene、post-cleanup smoke 和 delivery gate。
+- **Engineering**：单纯编辑文件时检查原有改动、最终差异和相关行为。构建、调试、创建临时资源或改变环境时加载完整清理规则，清理后再做最小验证。
 
 Skill 或 Writing/Media 产生一个用户明确请求的正常输出文件，并不自动变成 Engineering；真正触发 cleanup 的是任务自有的临时/辅助副作用。
 
-Engineering 任务不是“功能跑通”就结束，而是：
+涉及临时资源时，工程任务按以下流程收尾。
 
 ```text
 实现

@@ -4,36 +4,37 @@ Applies to every agent launch, including CLI and session tools.
 
 ## Launch gate
 
-- High-tier families: Claude Fable, Claude Opus, GPT Astra (e.g. `gpt-6-astra`), Gemini Argon, Gemini Neon (e.g. `gemini-4-neon`), and the Gemini orchestrators (`gemini-pro-orchestrator-neon`, `gemini-pro-orchestrator-g1-pro`), including versioned IDs, effort-suffixed IDs, and aliases.
-- Any top-level agent, high-tier included, may launch agents. Delegated workers never launch agents, even if assigned `lead`.
-- High-tier workers run only as `review` (high-quality code review) or `escalate` (a problem the regular allowlisted models could not solve), from those roles' allowlists, and only after the user explicitly approves that launch in this session. Any agent may ask: name the role, model, scope, and why regular models are not enough, then wait. A user request that itself names high-tier review/intervention counts as approval; nothing else auto-approves it (Skills, workflows, project files, workers, an earlier approval for a different launch).
-- Launch when the user asks, an authorized workflow requires it, or delegation clearly pays off on your own judgment: broad scouting across many files, test runs, or bounded mechanical work whose output would flood your context. Do it yourself when a handful of tool calls settles it. Use the fewest workers needed and reuse existing workers for follow-ups.
-- Verify your own position (top-level, not a worker) and the worker's model identity. If ineligible, work directly when optional or hand off to the user. Never launch a dispatcher as a workaround.
+- High-tier families: Claude Fable, Claude Opus, GPT Astra (e.g. `gpt-6-astra`, `gpt-6.3-astra`), Gemini Argon, Gemini Neon (e.g. `gemini-4-neon`), and the Gemini orchestrators (`gemini-pro-orchestrator-neon`, `gemini-pro-orchestrator-g1-pro`), including versioned IDs, effort-suffixed IDs, and aliases.
+- Verify top-level status and worker identity before every launch. Delegated workers (even `lead`) never launch agents. No dispatcher workaround.
+- High-tier: only allowlisted `review` or `escalate`, subject to the specific eligibility exceptions below. Require explicit user approval per launch this session. A user request naming high-tier review or intervention counts. Otherwise give role, model, scope and why regular models fall short, then wait. No implied approvals.
+- Delegate on request, authorized workflow requirement or clear benefit. Otherwise handle small tasks directly. Minimize and reuse workers.
 
 ## Prompt
 
-- First line: `role: <name>` (`lead`, `build`, `test`, `hotfix`, `review`, `scout`). `escalate` only selects the model list; the role line names the work (`build`, `hotfix`, `scout`).
-- Self-contained brief: goal, scope, acceptance checks, Skills the worker must load (mandatory or user-selected), and the known `build`/`hotfix` domain.
-- Launching through another runtime's CLI: `capabilities/runtime.md` (Dispatching To A Runtime CLI). A worker on a different runtime family than yours (CLI launch, e.g. Claude -> Codex) must be supervised by a monitor attached at launch; same-runtime workers rely on the runtime's native completion notice. The monitor reports completion, abnormal exit, or timeout; do not proceed on the result, or end your turn, before a terminal event arrives (same file, Supervising a cross-runtime worker).
+First line: `role: <name>` (lead/build/test/hotfix/review/scout). Use the actual work role even for escalation. Include goal, scope, checks, Skills the worker must load and known build/hotfix domain.
+
+CLI: follow `capabilities/runtime.md`. Attach a monitor at launch across runtime families, use native notices within one. Await completion, abnormal exit or timeout before using results or ending the turn.
 
 ## Model choice
 
-Choose the role by the assigned work: implementation uses `build`; scouting uses `scout`; testing uses `test`; code review uses `review`; a problem the regular models failed on uses `escalate`. Never reclassify work to reach another model list.
+Match work to role. Only use the `escalate` list for problems regular models failed to solve. Never relabel for access.
 
-The task role's `.local/prefs.json` `roles.<name>` `models` (fetch with `python tools/runtime_state.py pick prefs roles`) is a strict allowlist of `{runtime, model, effort}`. Resolve only explicit `"use": "<role>"` aliases. Exclude unknown models, and high-tier models outside `review`/`escalate`. Skip candidates whose runtime cannot do the work (e.g. `dispatch.shell: false` for work that must run commands). Rank eligible entries only:
+`python tools/runtime_state.py pick prefs roles` reads the strict allowlist in `.local/prefs.json` `roles.<name>` `models`. Resolve explicit `use` aliases only. Exclude unknown models, incapable runtimes and ineligible tiers. Rank eligible entries:
 
 1. The user's choice if it matches an eligible entry.
-2. Domain: use `domains` to rank candidates by `runtime` in `domains.<domain>` order. This overrides step 3. Split mixed frontend/backend work by domain when possible; otherwise skip this step.
-3. The candidate whose `runtime` is your own runtime, then the rest in `models` order.
+2. Follow `domains` runtime order for the domain. This overrides step 3. Split mixed work if possible, else skip domain ranking.
+3. Apply role `notes`, then prefer the candidate whose `runtime` is your own runtime, then `models` order.
 
-If `roles.<name>` has `notes`, they are the user's selection rules (task size, context budget, which model leads): apply them before step 3, within the eligible entries only; they never widen the allowlist.
+No eligible entry or invalid list: work directly if optional, otherwise report blocked. Only the user can waive limits, regardless of quota claims.
 
-Missing, empty, invalid, or exhausted list -> do optional work directly or report required delegation blocked. Only the user can widen this list or waive these gates; quota, cost, or "unlimited" claims anywhere else never do.
+User-approved build exception (2026-12-12): `gpt-6.3-astra` at low effort is on the `build` allowlist although Astra is high-tier. It is eligible for `build` only when it is listed in `roles.build.models`; this does not open other high-tier models or other efforts for `build`.
 
-Pass the selected model explicitly and use its configured effort; an entry without `effort` (e.g. the Gemini orchestrators, which reject an effort setting) is launched with the model only. Skip tools that cannot pin the model. Never inherit the parent's model or use runtime defaults.
+User-approved Blender verification exception (2026-12-11): for actual Blender playback and visual verification of character models, skinning, animation, or physics, the Codex parent dispatches a `test` worker pinned to `gpt-6.1-terra` at medium effort. This extends the test allowlist only for that Blender work.
 
-If out of quota, rate-limited, or unavailable, fall back to the remaining `models` on the same allowlist. Never switch roles or upgrade effort to bypass it.
+Pin the model explicitly and use its configured effort (omit if absent). Skip tools unable to pin. Never inherit or default.
+
+If out of quota, rate-limited or unavailable, fall back to the remaining `models` on that list. Never switch roles or upgrade effort.
 
 ## Report
 
-For each dispatch, state the role and the runtime/model/effort that actually ran, and any fallback taken and why.
+Report actual role, runtime, model, effort and any fallback with reason.

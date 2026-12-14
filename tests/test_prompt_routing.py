@@ -122,8 +122,8 @@ class PromptRoutingTests(unittest.TestCase):
     def test_drive_proceeds_by_default_without_dropping_gates(self):
         drive = read("capabilities/drive.md")
         for term in ("do not wait for a reply", "one message", "recommended answer", "Done means the acceptance checks pass",
-                     "fails twice", "never removes a gate", "role's own scope limits", "no opportunistic refactors",
-                     "Every assumption", "Not for Q&A"):
+                     "new evidence or a different approach", "never removes a gate", "role's own scope limits", "no opportunistic refactors",
+                     "only assumptions that change the result", "Not for Q&A"):
             with self.subTest(term=term):
                 self.assertIn(term, drive)
         stops = section(drive, "Stop and ask only when")
@@ -136,6 +136,17 @@ class PromptRoutingTests(unittest.TestCase):
         self.assertNotIn("drive.md", read("roles/test.md"))
         self.assertIn("never pause implementation", read("models/high-gates.md"))
         self.assertIn("in the message where you start work", section(read("router.md"), "Skill Offers"))
+
+    def test_routine_edits_keep_checks_without_full_workflow(self):
+        router = read("router.md")
+        triggers = section(router, "On-demand Capabilities")
+        self.assertIn("clear, reversible local work", router)
+        self.assertIn("dependent stages", next(line for line in triggers.splitlines() if "drive.md" in line))
+        self.assertNotIn("before the first command", triggers)
+        gates = read("models/high-gates.md")
+        for term in ("git status --short", "git diff --check", "capabilities/cleanup.md", "affected callers"):
+            self.assertIn(term, gates)
+        self.assertNotIn(">=5 files", read("models/high.md"))
 
     def test_research_contract(self):
         research = read("capabilities/research.md")
@@ -263,7 +274,7 @@ class PromptRoutingTests(unittest.TestCase):
             "research": (base + ("capabilities/research.md",), 12000),
             "operate": (base + ("capabilities/operate.md",), 12000),
             "engineering": (base + ("models/high.md",), 13500),  # read-only analysis
-            "engineering-implement": (base + ("models/high.md", "models/high-gates.md"), 18000),
+            "engineering-implement": (base + ("models/high.md", "models/high-gates.md"), 13000),
             # The index grows with each Skill; raise this when Skills are added, not by trimming router rules.
             "skill-discovery": (base + ("capabilities/skills.md",), 19000),
         }
