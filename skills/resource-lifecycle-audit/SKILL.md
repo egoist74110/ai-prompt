@@ -1,15 +1,12 @@
 ---
 name: resource-lifecycle-audit
-description: Audit every resource opened in an implementation for a matching close/kill/unsubscribe. The most common silent killer in vibe-coded backends. Run after implementation, before claiming done.
+description: Resource ownership and cleanup on success, cancellation and failure for processes, connections, files and subscriptions.
 ---
 
 # Resource Lifecycle Audit
 
-The single most important post-implementation check for backend code. Resource leaks don't surface in tests — they compound silently in production until the process OOMs, the DB pool exhausts, or the file descriptor limit hits.
+## Examples
 
-## Trigger
-
-Run after implementing any backend feature that touches:
 - subprocess, child process, shell command
 - DB connection, connection pool, cursor, transaction
 - Redis / cache connection
@@ -18,8 +15,6 @@ Run after implementing any backend feature that touches:
 - File handle, temp file, stream
 - Event listener, pub/sub subscription, message queue consumer
 - In-memory registry, lock, semaphore, cache entry
-
-Skip for: pure functions with no I/O, simple data transformations, static config reads.
 
 ## Audit Checklist
 
@@ -92,9 +87,8 @@ finally:
     proc.wait()
 ```
 
-## Completion Gate
+## Review checks
 
-Before marking implementation complete:
 - Every resource in the audit table has a confirmed close path.
 - Each close runs on success, exception, and cancellation.
 - No timeout-free external calls remain.

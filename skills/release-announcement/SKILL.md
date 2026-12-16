@@ -11,7 +11,7 @@ This Skill only drafts text. It never publishes an announcement, edits a work it
 
 ## Project registry (local cache)
 
-Templates and project facts are per project and live only in the local cache, never in this Skill. Resolve paths from the directory containing `router.md` (`AI_PROMPT_ROOT`).
+Templates and project facts are per project and live only in the local cache, never in this Skill. Resolve paths from the repository root containing `config/entry.example.md` (`AI_PROMPT_ROOT`).
 
 Registry: `.local/state.json` → `skills.release-announcement.projects.<project-key>`:
 

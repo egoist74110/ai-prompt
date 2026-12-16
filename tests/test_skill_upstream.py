@@ -34,12 +34,6 @@ class UpstreamSidecarTests(unittest.TestCase):
                 self.assertIn("local_changes", meta)
                 self.assertNotRegex(json.dumps(meta), r"/Users/|[A-Za-z]:\\\\")
 
-    def test_router_offers_skills_and_checks_freshness(self):
-        router = (ROOT / "router.md").read_text(encoding="utf-8")
-        body = router.split("## Skill Offers", 1)[1].split("\n## ", 1)[0]
-        for term in ("offer", "until the user agrees", "Declined", "Headless", "UPSTREAM.json", "skill_upstream.py check"):
-            self.assertIn(term, body)
-
 
 class PlanUpdateTests(unittest.TestCase):
     def plan(self, local, base, new):

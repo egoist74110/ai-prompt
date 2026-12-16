@@ -1,17 +1,13 @@
 ---
 name: script-engineering
-description: "Mandatory guardrail when writing, changing, reviewing, or debugging shell scripts (PowerShell, CMD, Bash, sh, zsh, WSL, CI snippets, installers): prevents shell/version, encoding, quoting, path, and line-ending failures; requires verification."
+description: Shell compatibility, argument quoting, encoding and exit-code handling for PowerShell, CMD, Bash, sh, zsh, WSL and CI scripts.
 ---
 
 # Script Engineering
 
-Write scripts that survive the actual target environment, not just the model's imagined environment.
+## Execution environment
 
-## Core rule
-
-**Never write a non-trivial script before identifying the execution contract. Never claim it works before validating that contract.**
-
-The contract is:
+Relevant details include:
 
 - operating system: Windows / macOS / Linux;
 - execution side: native Windows / WSL / container / remote host / CI runner;
@@ -282,9 +278,3 @@ Before delivery, check:
 - [ ] WSL/native path boundaries are explicit.
 - [ ] The actual script file was parser-checked with the intended interpreter when available.
 - [ ] A representative behavioral invocation was run when safe and possible.
-
-## 12. Handoff on failure
-
-If the script still fails after establishing a deterministic reproduction, hand the concrete reproduction and evidence to the `diagnose` skill. Do not restart from speculative debugging.
-
-If about to claim completion, also obey `verification-before-completion`.

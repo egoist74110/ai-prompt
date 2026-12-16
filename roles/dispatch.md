@@ -9,9 +9,9 @@ Applies to every agent launch, including CLI and session tools.
 - High-tier: only allowlisted `review` or `escalate`, subject to the specific eligibility exceptions below. Require explicit user approval per launch this session. A user request naming high-tier review or intervention counts. Otherwise give role, model, scope and why regular models fall short, then wait. No implied approvals.
 - Delegate on request, authorized workflow requirement or clear benefit. Otherwise handle small tasks directly. Minimize and reuse workers.
 
-## Prompt
+## Worker limits
 
-First line: `role: <name>` (lead/build/test/hotfix/review/scout). Use the actual work role even for escalation. Include goal, scope, checks, Skills the worker must load and known build/hotfix domain.
+Give each worker a bounded task and state that it cannot delegate. Work categories below select permitted models only.
 
 CLI: follow `capabilities/runtime.md`. Attach a monitor at launch across runtime families, use native notices within one. Await completion, abnormal exit or timeout before using results or ending the turn.
 

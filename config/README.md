@@ -22,17 +22,13 @@
 
 ### `.local/prefs.json`
 
-只保存用户偏好条目。模型不整份读它，而是用 `python tools/runtime_state.py pick prefs <key>...` 只取当前需要的键（只读，文件不存在时输出 `{}`）：router 取 `response_style`/`response_profile`/`skill_offer_mode`，浏览器取 `browser`，Engineering 和施工/测试取 `engineering`，派活取 `roles`。所以派活名单再长也不会进普通会话的上下文；但仍应保持精简。
-
-回复语言/风格：一句话能说清的直接写在 `response_style`（例如 `"始终用简体中文回复；语气中性"`），不用单独文件；只有扮演人设、表达 DNA 这类长内容才写进 `.local/response-profile.md`，并用 `response_profile` 登记路径。两者只保留一个：用 `tools/runtime_state.py set prefs` 写入其中一个时，会在同一次加锁写入里自动删掉另一个；万一手工编辑导致两者都在，以 `response_style` 为准。运行时事实放 `runtime.json`，实测经验放 `state.json`。旧版放在 `state.json` 的 `user_prefs` 会由 `python tools/runtime_state.py migrate` 自动搬过来。
+日常回复语言直接写在客户端入口。工具可用 `python tools/runtime_state.py pick prefs <key>...` 按需读取偏好，例如浏览器的 `browser` 或派发名单 `roles`。工具仍支持 `response_style` 和 `response_profile`，客户端入口不自动读取。
 
 `roles` 条目记录每个角色（lead 总领 / build 施工 / test 测试 / review 代码审核 / hotfix 快修）派活时用哪个 runtime/模型/effort，`models` 里每个运行环境放一个候选，`runtime` 填 `.local/runtime.json` 里的 runtime id；派活时优先选和派活方同一 runtime 的候选（Claude 派 Claude 模型，Codex 派 GPT 模型），没有才按列表顺序往下；某个候选没额度、被限流或不可用时，自动降到下一个，并说明实际用了哪个。`"use": "build"` 表示沿用另一个角色的候选（例如快修沿用施工、总领沿用代码审核）。格式见 `config/prefs.example.json`。
 
 角色条目还可以加 `domains`，按前端/后端指定优先的运行环境，例如 `"domains": {"frontend": ["claude", "agy"], "backend": ["codex"]}`。具体模型和 effort 仍从同一角色的 `models` 里取。派活时它优先于“同 runtime 优先”；前后端混在一起的活先拆开分别派；偏好的都没额度就降到该角色的其他模型并说明。完整规则在 `roles/dispatch.md`。
 
-任何顶层代理（包括高级模型主会话）都可以派活：用户要求时，或者自己判断委派明显划算时（大范围侦察、跑测试、输出会淹没上下文的机械活）；几次工具调用能搞定的就自己做。Fable、Opus、GPT Astra、Gemini Argon、Gemini Neon 和 Gemini Orchestrator（Neon / g1-pro）是高级模型，可以当主会话规划、派活和验收；作为子代理只能走 `review`（高质量代码审核）或 `escalate`（常规模型搞不定的问题）名单，且每次都要用户明确同意，任何模型都可以提请，但不会自动放行。各角色的 `models` 是白名单，实现只查 `roles.build`，侦察只查 `roles.scout`，测试只查 `roles.test`（可用 `"use": "scout"` 沿用侦察名单）。必须显式指定名单里的模型，并使用配置的 effort（Gemini Orchestrator 不支持 effort，名单里不写，只传模型）。候选用尽时，能自行完成就自行处理，必须委派时报告阻塞。子代理不能继续派活。派给非同系列 runtime 的子代理时（如 Claude 派 Codex，走 CLI；同系列如 Claude 派 Claude、Codex 派 Codex 用自带子代理工具和原生完成通知，不适用），主代理必须在启动的同时挂上监视器（后台运行加退出通知，如 Claude Code 的 `Monitor`），正常完成、异常退出（崩溃、被杀、额度或鉴权错误）、长时间无输出（超时疑似卡死）都要立即反馈；收到终态事件前不得汇报完成，也不得依赖其结果继续；失败或超时就停掉子代理、记录错误，按白名单降级或自己完成，不盲目重试；结束时清理子代理进程和监视器。详见 `capabilities/runtime.md`。Gemini Hydrogen（`gemini-4-hydrogen`）是唯一可加入所有角色的模型，按思考程度（effort）派单：`low` 用于分类、摘要、简单任务（不推荐日常编程）；`medium` 用于常规编程与工具调用（日常首选，进 `scout`/`test` 与常规 `build`）；`high` 用于代码生成、复杂重构、多步骤 Agent（复杂 `build`）；`xhigh` 用于深度推理、复杂多文件工程与疑难问题（进 `review`/`escalate`，按高级模型门禁审批）。
-
-`skill_offer_mode` 控制普通会话里主动推荐 Skill 的方式：`ask`（默认，不填也是它）先用一句话问你要不要用；`auto` 直接加载合适的 Skill 并用一句话告诉你用了哪些；`off` 不推荐，只在你点名、配置已选定、Skill 自称强制护栏或任务只能靠它完成时才加载。走角色入口的会话不读 router，不受这个开关影响。提示词选不了自己的模型，这份配置是给**派活的一方**看的：派活时按它选模型，并在派活提示词第一行写 `role: <name>`。
+派发须遵守 [模型白名单、预算和授权限制](../roles/dispatch.md)。这些类别仅用于选择允许的模型，不要求会话声明角色。跨客户端执行详见 [运行环境](../capabilities/runtime.md)。
 
 ### `.local/state.json`
 
@@ -257,7 +253,7 @@ Discovery 成功后必须写回非敏感结果。失败也要缓存 failure clas
 
 ## 路径规则
 
-仓库内部全部以 `router.md` 所在目录为 `AI_PROMPT_ROOT`，使用相对路径。
+仓库内部全部以 包含 `config/entry.example.md` 的仓库根目录为 `AI_PROMPT_ROOT`，使用相对路径。
 
 中央文档禁止写具体用户 home、WSL distro、token 文件绝对路径等机器事实。外部绝对路径可以存在 `.local/runtime.json`，因为它本来就是单机配置。
 

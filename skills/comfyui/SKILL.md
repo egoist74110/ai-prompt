@@ -11,7 +11,7 @@ locations, or the launch incantations every time.
 
 ## 0. Reuse verified local state first
 
-Resolve all repository-relative paths from the directory containing `router.md`.
+Resolve all repository-relative paths from the repository root containing `config/entry.example.md`.
 
 Read these before probing anything:
 

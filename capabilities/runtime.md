@@ -4,7 +4,7 @@ Load this file only when the task needs runtime-registry operations, machine-spe
 
 ## Root / Local State
 
-- `AI_PROMPT_ROOT` = directory containing `router.md`. Resolve repository-relative paths from it; never assume a machine-specific home path.
+- `AI_PROMPT_ROOT` = repository root containing `config/entry.example.md`. Resolve repository-relative paths from it; never assume a machine-specific home path.
 - `.local/runtime.json`: machine facts such as OS, paths, runtime registry, capability locators, and credential locators.
 - `.local/state.json`: verified experience such as availability, strategy, failures, and retry/invalidation conditions.
 - `.local/prefs.json`: user preference entries only (e.g. `response_style`), fetched per key with `runtime_state.py pick`; keep it small and never put runtime facts or experience there.
@@ -55,10 +55,6 @@ Before installing/enabling a plugin, MCP, connector, or expanded permission, exp
 
 ## Native Entrypoints
 
-Runtime-specific entry files should stay thin:
-
-```text
-Read <current-ai-prompt-root>/router.md first, then follow it.
-```
+Use `config/entry.example.md` for runtime entries. Substitute the verified root and inline the user's preferred language at install time. Preserve runtime-specific additions. Never require a startup lookup.
 
 Entrypoint paths may use runtime-supported variables or verified local paths. Central docs must not define fixed product-specific locations.

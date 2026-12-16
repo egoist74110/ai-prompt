@@ -9,7 +9,7 @@ Use locally available PAT/CLI/REST access to operate self-hosted Azure DevOps Se
 
 ## 0. Reuse verified machine state
 
-Resolve repository-relative paths from the directory containing `router.md`.
+Resolve repository-relative paths from the repository root containing `config/entry.example.md`.
 
 Check `.local/runtime.json` / `.local/state.json` first, especially:
 

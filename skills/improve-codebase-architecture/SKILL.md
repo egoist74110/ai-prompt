@@ -25,8 +25,6 @@ Scope before scanning (YAGNI): deepening pays off where code keeps changing. If 
 
 Read relevant project domain documentation such as `GLOSSARY.md` or `CONTEXT.md` when present, plus ADRs for the area under review.
 
-Use the central scout contract (`models/scout.md`) when delegated exploration is available; otherwise explore directly. Do not depend on a product-specific Agent API or subagent parameter.
-
 Look for concrete friction:
 
 - understanding one concept requires bouncing across many shallow modules;

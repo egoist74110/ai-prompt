@@ -1,26 +1,8 @@
-# MCP Policy
+# MCP reference
 
-MCP configuration remains runtime-owned. Central prompts store only portable usage rules, cross-machine integration principles, and verified service-specific behavior. Machine-specific installation state, commands, wrappers, transport, endpoints, authorization state, usernames, and absolute paths belong in `.local/runtime.json` / `.local/state.json`.
+Use verified session tools and honor valid local suppression and retry conditions (`capabilities/runtime.md#fact-priority`). If needed, check the runtime configuration or MCP list. Confirm installation, authorization and persistent configuration changes with the user.
 
-## Priority: session facts > local cache > discovery
-
-The order below mirrors `capabilities/runtime.md#fact-priority`; do not load that file solely to repeat it. In particular, a tool being exposed in the current session is only a candidate when a still-valid local `blocked`, `cooldown`, or `unsupported` record says not to retry it yet.
-
-When MCP is needed, stop at the first sufficient level:
-
-1. If current-session execution facts prove the exposed MCP tool usable and no valid suppression state blocks it, call it directly. Do not add, authenticate, or restart it.
-2. Otherwise honor verified local state and its retry/invalidation condition. If it records a usable runtime/server and its locator/transport is still valid, perform only the minimum connection/start check.
-3. If cache is absent/stale or its retry condition is met, inspect `<runtime> mcp list` or equivalent runtime configuration.
-4. Configure a missing server only when necessary. Explain impact and obtain user approval before installation, authorization, or persistent config changes.
-5. After first success, cache non-secret machine facts in `.local/`.
-
-Recommended state shape:
-
-```json
-{"mcp":{"<runtime>":{"<server>":{"configured":true,"transport":"http|stdio","status":"verified","last_verified":"<time>"}}}}
-```
-
-Store command/wrapper/executable locators under `runtime.services.<server>`, never in central prompts.
+Keep machine-specific settings and executable locators in `.local/runtime.json`. Store verified non-secret outcomes and retry conditions in `.local/state.json`. Never cache tokens, cookies, secrets or one-time codes.
 
 `Needs authentication` does NOT automatically mean reauthorization is required. First inspect app/service login state, pending callbacks, and previous successful local authorization state. Do not invalidate an in-progress OAuth flow by generating a new URL every turn.
 
@@ -114,15 +96,3 @@ Persistent Node REPL for browser/script automation. If the runtime already expos
 ### Search MCPs
 
 Search servers such as `wigolo`, `tavily`, `duckduckgo`, or `brave` are runtime-local. Follow `capabilities/search.md`; store installation state, commands, and credential locators in `.local/`.
-
-## Cache after successful discovery
-
-Cache non-secret facts: configured/verified status, runtime, transport, local endpoint, wrapper/executable locator, successful OAuth state, and required execution side/environment-variable locator.
-
-Never cache access/refresh tokens, PATs, cookies, secret values, one-time OAuth codes, or task-only arguments.
-
-If cached execution fails, trust current output and update failure/suppression state. Rediscover only when its retry/invalidation condition permits it or evidence shows the cached locator itself is stale. Do not add machine exceptions to central prompts.
-
-## Runtime/plugin capabilities
-
-GitHub, Browser, Chrome, Computer Use, Documents, Spreadsheets, Presentations, or similar tools exposed natively by the current runtime are session candidates. Apply the priority above before use; do not install them merely because central documentation mentions them.

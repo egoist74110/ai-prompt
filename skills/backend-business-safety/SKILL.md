@@ -1,15 +1,12 @@
 ---
 name: backend-business-safety
-description: "Use when designing or changing backend logic with jobs, workers, publish/deploy/sync/import/export, retry, cancellation, timeouts, locks, caches, or external APIs: check lifecycle invariants, cleanup, idempotency, and failure paths before coding."
+description: State transitions, retries, cancellation, idempotency and recovery for long-lived backend jobs and integrations.
 ---
 
 # Backend Business Safety
 
-Use this skill before implementing or modifying backend business flows where state can outlive a request.
+## Examples
 
-## Trigger
-
-Use for backend logic involving any of these:
 - worker, job, queue, scheduler, background thread, async task
 - publish, deploy, sync, import, export, batch operation
 - stop, cancel, retry, timeout, rollback, resume
@@ -17,11 +14,7 @@ Use for backend logic involving any of these:
 - external API calls, ADO/Jira/GitHub integration, webhooks
 - user can click the same action repeatedly or issue stop while work is in progress
 
-Do not use for simple pure functions, small UI changes, static config edits, or throwaway scripts unless they manage long-lived state.
-
-## Required Pre-Code Checklist
-
-Before writing code, produce a short safety plan:
+## Safety considerations
 
 1. State model
    - List all states and terminal states.
@@ -60,9 +53,8 @@ Before writing code, produce a short safety plan:
 - Treat "already stopped", "not found", and stale ids as terminal, user-safe outcomes.
 - Never leave a registry, lock, or in-memory task marker depending on a UI event to clean itself.
 
-## Completion Gate
+## Review checks
 
-Before claiming completion:
 - Show the lifecycle invariant and how the code enforces it.
 - Run the relevant verification.
 - If verification cannot run, state the exact missing condition and residual risk.

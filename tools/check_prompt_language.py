@@ -17,10 +17,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 AI_FILES = [
-    ROOT / "router.md",
+    ROOT / "config" / "entry.example.md",
 ]
 AI_DIR_PATTERNS = [
-    (ROOT / "models", "*.md"),
     (ROOT / "roles", "*.md"),
     (ROOT / "capabilities", "*.md"),
 ]

@@ -1,12 +1,12 @@
 # 语音运行体安装/排障指南（macOS 适配版）
 
-运行体位置：`<AI_PROMPT_ROOT>/.local/elysia-tts/`（`AI_PROMPT_ROOT` = router.md 所在目录）（以下 `$BASE`）。
+运行体位置：`<AI_PROMPT_ROOT>/.local/elysia-tts/`（`AI_PROMPT_ROOT` = 包含 config/entry.example.md 的仓库根目录）（以下 `$BASE`）。
 引擎：CosyVoice2-0.5B（FunAudioLLM），零样本声线克隆，离线、本地推理。
 
 ## 从零重建（2026-09-14 在本机验证过的路径）
 
 ```bash
-BASE="<AI_PROMPT_ROOT>/.local/elysia-tts"   # 替换为 router.md 所在目录
+BASE="<AI_PROMPT_ROOT>/.local/elysia-tts"   # 替换为 包含 config/entry.example.md 的仓库根目录
 mkdir -p $BASE
 uv venv $BASE/env --python 3.11
 git clone --depth 1 https://github.com/FunAudioLLM/CosyVoice.git $BASE/CosyVoice

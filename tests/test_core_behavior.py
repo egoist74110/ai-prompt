@@ -151,6 +151,21 @@ class CoreBehaviorTests(unittest.TestCase):
         self.assertTrue(doctor.fail)
         remove_linkish(self.target / "one")
 
+    def test_doctor_recognizes_standalone_entry(self):
+        template = Path(__file__).resolve().parents[1] / "config" / "entry.example.md"
+        path = self.root / "entry.md"
+        entry = dict(self.entry, entry_path=str(path))
+        dispatch = self.root / "roles" / "dispatch.md"
+        with patch.object(doctor, "warn") as warning:
+            for root in (self.root.as_posix(), str(self.root).replace("/", "\\")):
+                path.write_text(template.read_text(encoding="utf-8").replace("<AI_PROMPT_ROOT>", root),
+                                encoding="utf-8")
+                doctor.check_runtime_entry("sample", entry, dispatch)
+            warning.assert_not_called()
+            path.write_text("Read the old workflow first.", encoding="utf-8")
+            doctor.check_runtime_entry("sample", entry, dispatch)
+            warning.assert_called_once()
+
     def test_doctor_credentials_and_review_args(self):
         doctor.check_local_credentials(self.root)
         self.assertFalse(doctor.fail)
@@ -162,12 +177,12 @@ class CoreBehaviorTests(unittest.TestCase):
         self.assertNotIn("synthetic-test-value", self.output.getvalue())
         entry = dict(self.entry, capabilities=["review"], runtime_identity="sample", review={"args": []})
         with patch.object(doctor, "warn") as warning:
-            doctor.check_runtime_entry("sample", entry, self.root / "router.md")
+            doctor.check_runtime_entry("sample", entry, self.root / "roles" / "dispatch.md")
             warning.assert_not_called()
         entry.pop("runtime_identity")
         entry["review"] = {}
         with patch.object(doctor, "warn") as warning:
-            doctor.check_runtime_entry("sample", entry, self.root / "router.md")
+            doctor.check_runtime_entry("sample", entry, self.root / "roles" / "dispatch.md")
             self.assertEqual(warning.call_count, 2)
 
     def test_unset_null_and_missing(self):
@@ -203,7 +218,7 @@ class CoreBehaviorTests(unittest.TestCase):
         directory.mkdir()
         files["prefs"].write_text(json.dumps({"response_style": "zh", "roles": {"build": {"models": []}},
                                               "engineering": {"manual_validation": "later"}}), encoding="utf-8")
-        self.assertEqual(pick("response_style", "skill_offer_mode", "engineering.manual_validation"),
+        self.assertEqual(pick("response_style", "missing_key", "engineering.manual_validation"),
                          {"response_style": "zh", "engineering.manual_validation": "later"})
         self.assertNotIn("roles", pick("response_style"))
         # Empty path segments would resolve to the whole document; reject them.
@@ -214,11 +229,11 @@ class CoreBehaviorTests(unittest.TestCase):
                 self.assertEqual(out.getvalue(), "")
 
     def test_setting_a_presentation_key_drops_the_other(self):
-        data = {"response_style": "zh", "skill_offer_mode": "ask"}
+        data = {"response_style": "zh", "browser": {"driver": "native"}}
         runtime_state.set_entry(data, "prefs", "response_profile", ".local/response-profile.md")
-        self.assertEqual(data, {"response_profile": ".local/response-profile.md", "skill_offer_mode": "ask"})
+        self.assertEqual(data, {"response_profile": ".local/response-profile.md", "browser": {"driver": "native"}})
         runtime_state.set_entry(data, "prefs", "response_style", "en")
-        self.assertEqual(data, {"response_style": "en", "skill_offer_mode": "ask"})
+        self.assertEqual(data, {"response_style": "en", "browser": {"driver": "native"}})
         # End to end through the CLI, as a model would run it.
         directory = self.root / "local"
         files = {kind: directory / f"{kind}.json" for kind in ("runtime", "state", "prefs")}

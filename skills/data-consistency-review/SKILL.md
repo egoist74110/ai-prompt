@@ -1,21 +1,16 @@
 ---
 name: data-consistency-review
-description: Check multi-step write operations for partial failure and orphaned state — transaction boundaries, atomicity, and rollback paths. Run after implementation, before claiming done.
+description: Transaction boundaries, partial failures and orphaned records in multi-step writes.
 ---
 
 # Data Consistency Review
 
-Catches the gap between "each step works" and "the whole operation is atomic." A single failed request that leaves the database in a half-written state is one of the hardest bugs to find — it silently accumulates until someone notices the numbers don't add up.
+## Examples
 
-## Trigger
-
-Any backend operation that involves:
 - Writing to more than one table or collection in sequence
 - Writing to a DB and an external service (queue, email, payment, file storage)
 - Read → compute → write patterns where the read result is acted on later
 - Creating a parent record and child records in separate statements
-
-Skip for: single-row reads, pure queries, operations that touch exactly one atomic write.
 
 ## Core Question
 
@@ -64,6 +59,6 @@ Fix: decide which is the source of truth. Write the DB record first in a "pendin
 - [ ] If an external call fails after the DB write, the DB record reflects that (status = pending/failed), not silently left as "done"
 - [ ] There is no path where a user-visible entity (order, account, job) is created without its required related records
 
-## Completion Gate
+## Review checks
 
 For each multi-step write in the feature: name the failure point between each step and state what residue it leaves. If residue is acceptable, say why. If not, show the fix.

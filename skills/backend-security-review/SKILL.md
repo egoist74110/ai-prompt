@@ -1,15 +1,9 @@
 ---
 name: backend-security-review
-description: Per-feature security gate for backend APIs and data access — focus on auth, permissions, token handling, and injection risks on each specific endpoint or operation being implemented.
+description: Endpoint security review covering authorization, input validation, token handling and injection risks.
 ---
 
 # Backend Security Review
-
-This is a per-feature security checklist for backend endpoints and operations. It is not a full codebase audit (use `security-best-practices` for that). The goal: before any endpoint ships, answer the four security questions for that specific feature.
-
-## Trigger
-
-Before completing any backend endpoint, data mutation, file operation, or external integration. Skip for: read-only config, internal-only utility functions with no user input.
 
 ## Four Questions Per Endpoint
 
@@ -55,9 +49,8 @@ For every endpoint or operation being reviewed, answer:
 - Logging `request.body` or full headers — leaks tokens and passwords
 - `requests.get(user_supplied_url)` — SSRF
 
-## Completion Gate
+## Review checks
 
-Before merging:
 - All four questions answered for each modified endpoint.
 - No unchecked inputs reach DB queries, file paths, shell commands, or outbound HTTP calls.
 - No secrets or user tokens appear in log output.

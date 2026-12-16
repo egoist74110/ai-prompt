@@ -1,15 +1,9 @@
 ---
 name: production-readiness-review
-description: Pre-ship ops checklist for backend features — timeout, retry, circuit breaker, idempotency, monitoring, and failure recovery. Run before declaring a backend feature production-ready.
+description: Operational readiness review for timeouts, retries, circuit breakers, monitoring and recovery.
 ---
 
 # Production Readiness Review
-
-Catches the gap between "works in dev" and "survives production." Most vibe-coded backends pass functional tests but have no timeout, no retry budget, no circuit breaker, and no alert — and then fail silently under real load.
-
-## Trigger
-
-Before shipping any backend feature to production or staging. Skip for: local dev tooling, one-off migration scripts, throwaway prototypes explicitly not going to prod.
 
 ## Checklist
 
@@ -61,9 +55,8 @@ For each third-party service or downstream API in this feature:
 3. **What happens when it returns unexpected data?** (schema validation, fallback)
 4. **What happens when it double-delivers?** (idempotency handling)
 
-## Completion Gate
+## Review checks
 
-Before shipping:
 - All timeouts named with explicit values.
 - Retry strategy documented (max attempts, backoff, idempotency).
 - One non-happy-path failure scenario walked through end-to-end.

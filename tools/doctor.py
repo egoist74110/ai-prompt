@@ -95,7 +95,7 @@ def check_script(label: str, script: str) -> None:
             print(f"      {line}")
 
 
-def check_runtime_entry(name: str, entry: dict, router: Path) -> None:
+def check_runtime_entry(name: str, entry: dict, dispatch_path: Path) -> None:
     label = entry.get("display_name", name)
     executable = entry.get("executable")
     if executable_available(entry):
@@ -123,15 +123,10 @@ def check_runtime_entry(name: str, entry: dict, router: Path) -> None:
             except OSError as exc:
                 warn(f"runtime {name}: 无法读取 entry: {exc}")
             else:
-                candidates = {
-                    str(router),
-                    str(router).replace("\\", "/"),
-                    str(router).replace("/", "\\"),
-                }
-                if any(candidate in text for candidate in candidates):
-                    ok(f"runtime {name}: entry → router.md")
+                if dispatch_path.as_posix() in text.replace("\\", "/"):
+                    ok(f"runtime {name}: entry → roles/dispatch.md")
                 else:
-                    warn(f"runtime {name}: entry 存在，但未检测到当前 router 路径")
+                    warn(f"runtime {name}: entry 存在，但未检测到当前派发规则路径")
     elif entry.get("entry_candidates") and executable:
         warn(f"runtime {name}: 已检测到 CLI，但没有可用 entry_path")
 
@@ -216,27 +211,19 @@ def main() -> int:
     elif not LOCAL_RUNTIME.is_file() or not LOCAL_STATE.is_file():
         warn(".local 尚未初始化；运行 tools/runtime_state.py init 可初始化 registry 并探测本机能力")
 
-    print("== 1. router 引用文件 ==")
+    print("== 1. 工具库文件 ==")
     required = [
-        "models/high.md",
-        "models/high-gates.md",
-        "models/scout.md",
-        "roles/build.md",
-        "roles/test.md",
-        "roles/hotfix.md",
+        "config/entry.example.md",
         "roles/dispatch.md",
-        "roles/lead.md",
-        "roles/review.md",
+        "capabilities/runtime.md",
+        "capabilities/skill-maintenance.md",
+        "capabilities/browser.md",
         "capabilities/skills.md",
         "capabilities/mcp.md",
         "capabilities/search.md",
         "capabilities/cross-review.md",
         "capabilities/cleanup.md",
-        "capabilities/drive.md",
         "capabilities/windows-shell.md",
-        "capabilities/research.md",
-        "capabilities/writing.md",
-        "capabilities/operate.md",
         "config/README.md",
         "config/runtime-templates.json",
         "tools/local_state.py",
@@ -255,7 +242,7 @@ def main() -> int:
     check_script("portability check", "tools/check_portability.py")
 
     print("== 3. 动态 runtime registry ==")
-    router = ROOT / "router.md"
+    dispatch_path = ROOT / "roles" / "dispatch.md"
     entries = runtime.get("runtimes", {})
     enabled_entries = [
         (name, entry)
@@ -265,7 +252,7 @@ def main() -> int:
     if not enabled_entries:
         warn("没有启用的 runtime；可用 runtime_state.py runtime add 注册任意 CLI/runtime")
     for name, entry in sorted(enabled_entries):
-        check_runtime_entry(name, entry, router)
+        check_runtime_entry(name, entry, dispatch_path)
 
     print("== 4. runtime skills 部署 ==")
     central = ROOT / "skills"

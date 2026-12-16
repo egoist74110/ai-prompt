@@ -9,7 +9,7 @@ Goal: read Figma design node data (structure, styles, colors, spacing) by callin
 
 ## 0. Reuse verified local state first
 
-Resolve all repository-relative paths from the directory containing `router.md`.
+Resolve all repository-relative paths from the repository root containing `config/entry.example.md`.
 
 Check `.local/runtime.json` first:
 

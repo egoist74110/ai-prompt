@@ -27,8 +27,8 @@
 
 典型位置：
 
-- `router.md`
-- `models/*.md`
+- `config/entry.example.md`
+- `roles/dispatch.md`
 - `capabilities/*.md`
 - `skills/*/SKILL.md`
 - AI 会直接加载的 prompt / policy / workflow / instruction 文档
@@ -40,7 +40,7 @@
 - 用稳定的命令式约束，例如 `MUST` / `MUST NOT` / `ONLY` / `IF ... THEN ...`，但只在确实需要硬约束时使用。
 - 一个规则只保留一个权威位置；其它机器文档尽量引用它，不复制长段内容。
 - 保留行为语义，不做为了“英文更短”而产生的规则降级。
-- 面向用户的最终输出语言由 `router.md` 的 Response Layer 决定（默认跟随用户语言，长期偏好走本机缓存）；“机器文档写英文”不等于要求 AI 对用户说英文。
+- 日常回复语言由本机入口指定；“机器文档写英文”不等于要求 AI 对用户说英文。
 
 ## 2. 混合内容怎么处理
 
@@ -50,7 +50,7 @@
 README.md / CONTRIBUTING.md
   → 中文：用途、背景、维护方法、示例、排障
 
-capabilities/*.md / models/*.md / roles/*.md
+capabilities/*.md / roles/*.md
   → English: minimal executable rules
 ```
 
@@ -62,7 +62,7 @@ Skill（`SKILL.md`、它的 references、`capabilities/skills.md` 里对应的�
 
 ## 3. 修改提示词时的流程
 
-1. **定位权威规则。** 先确认应该修改 `router`、某个 model、capability 还是 skill，避免到处追加同义规则。
+1. **定位权威规则。** 先确认应该修改 入口、工具、能力说明还是 Skill，避免到处追加同义规则。
 2. **判断受众。** 人类说明写中文；模型执行规则写英文。
 3. **最小修改。** 不顺手重写无关 Prompt，不扩大行为范围。
 4. **检查重复和冲突。** 新规则若与已有规则重叠，优先合并或引用，而不是再复制一份。
@@ -88,7 +88,7 @@ Skill（`SKILL.md`、它的 references、`capabilities/skills.md` 里对应的�
 
 ## 5. 不允许的做法
 
-- 不允许新增中文 AI 指令并长期留在 router / models / roles / capabilities 中（Skill 不受此限，语言检查不扫 Skill）。
+- 不允许新增中文 AI 指令并长期留在 入口 / roles / capabilities 中（Skill 不受此限，语言检查不扫 Skill）。
 - 不允许为了“统一英文”把面向维护者的 README 也改成生硬英文。
 - 不允许只改 README 就认为 AI 行为已经改变。
 - 不允许同一条完整规则在人类文档和多个 AI Prompt 中反复复制；人类文档解释，AI 文档执行。

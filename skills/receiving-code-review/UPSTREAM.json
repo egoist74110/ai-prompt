@@ -1,9 +1,0 @@
-{
-  "repo": "obra/superpowers",
-  "path": "skills/receiving-code-review",
-  "ref": "main",
-  "commit": "3fb75974186ea7fada621d8ab77b3b02169baf57",
-  "synced_at": "2026-10-09",
-  "local_changes": "Condensed runtime-neutral rewrite of upstream; covers verify-before-implement, pushback, YAGNI, unclear-feedback handling, and GitHub thread replies. Upstream reviewed through this commit; merge future changes by hand.",
-  "exclude": []
-}
