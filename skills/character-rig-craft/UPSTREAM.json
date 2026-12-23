@@ -1,0 +1,9 @@
+{
+  "repo": "YILING0013/character-rig-craft",
+  "path": "",
+  "ref": "main",
+  "commit": "d50a86a898bd65196291117f9dea86a2261bd7b5",
+  "synced_at": "2026-12-23",
+  "local_changes": "none",
+  "exclude": ["knowledge/rig_kb.sqlite3", "knowledge/rig_kb.tmp"]
+}

@@ -1,0 +1,20 @@
+# 派生文件：查询时由 knowledge/source 自动重建
+knowledge/rig_kb.sqlite3
+knowledge/rig_kb.sqlite3-*
+__pycache__/
+*.pyc
+
+# 只留在本机：敏感词表、草稿、自查账本
+knowledge/private_terms.txt
+knowledge/drafts/
+*rig_audit*.json
+
+# 检查产出和工程文件不进仓库
+*.png
+*.jpg
+*.mp4
+*.npz
+*.csv
+*.blend
+*.blend1
+*.skill
