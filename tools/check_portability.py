@@ -17,7 +17,8 @@ USERNAME = r"[A-Za-z0-9_.\-]+"
 
 PATTERNS = [
     ("concrete macOS home", re.compile(r"/Users/(?![<{\$])" + USERNAME + "/")),
-    ("concrete Linux home", re.compile(r"/home/(?![<{\$])" + USERNAME + "/")),
+    # /home/node/ is the fixed account inside official Node container images, not a machine identity.
+    ("concrete Linux home", re.compile(r"/home/(?![<{\$]|node/)" + USERNAME + "/")),
     ("concrete Windows user home", re.compile(r"[A-Za-z]:\\Users\\(?![<{%$])" + USERNAME + r"\\", re.I)),
     ("fixed WSL distro UNC", re.compile(r"\\\\wsl(?:\.localhost|\$)\\(?![<{%$])" + USERNAME + r"\\", re.I)),
 ]

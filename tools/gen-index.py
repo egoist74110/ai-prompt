@@ -26,11 +26,19 @@ def parse_frontmatter(path: Path):
     if not match:
         return None, None
     name = desc = None
-    for line in match.group(1).splitlines():
+    lines = match.group(1).splitlines()
+    for index, line in enumerate(lines):
         if line.startswith("name:"):
             name = line[5:].strip().strip("'\"")
         elif line.startswith("description:"):
             desc = line[12:].strip().strip("'\"")
+            if re.fullmatch(r"[>|][+-]?", desc):
+                block = []
+                for more in lines[index + 1:]:
+                    if more.strip() and not more.startswith((" ", "\t")):
+                        break
+                    block.append(more.strip())
+                desc = " ".join(block).strip()
     return name, desc
 
 
