@@ -25,6 +25,7 @@ Read only the Skills relevant to the task.
 - `html-plan` — Write an implementation plan or RFC as one interactive HTML page of claims, each with an exhibit and inline decisions for the user. Use for /html-plan or plans touching more than a couple of files.
 - `huashu-nuwa` — Distill a person or theme into a runnable perspective Skill via multi-agent research and mental-model extraction. Use for 'distill [person]', 'nuwa', or 'how does [person] think'.
 - `improve-codebase-architecture` — Find deepening opportunities in a codebase, informed by domain language and ADRs. Use for architecture improvement, refactoring opportunities, tightly coupled modules, testability, or AI navigability.
+- `infheartos-bridge` — 在 Codex 与 Blender 的 InfHeartOS 之间建立、验证或排查本地 MCP 自动重连。适用于 Blender 重启、端口或令牌变化、场景工具不可用，以及用户要求直接检查当前 Blender 场景时。Use for InfHeartOS scene connections and reconnects.
 - `local-llm` — Call the user's self-hosted OpenAI-compatible endpoint (base URL + key kept in a git-ignored local .env): list models, chat, generate images/video/speech, transcribe audio. Use when the user asks to use the local/own model, or to generate image/video/audio through it.
 - `motion-showreel` — 用代码制作图形、文字或界面动画视频，输出 MP4 和可编辑源码，最长 20 分钟。适用于动效作品集、产品片、UI 动效、动态排版、Logo 片头、生成艺术与讲解视频；支持独立选择 BGM/音效来源、用户口播，以及用用户提供的口播稿通过 TTS 合成语音。不用于实拍制作、写实人物生成或一般视频剪辑。
 - `playwright` — Use for real-browser terminal automation. Resolve the bundled launcher from the current skill directory, cache the working npx/Node launcher locally, and reuse it across Codex/Claude/other runtimes.

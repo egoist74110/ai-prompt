@@ -1,0 +1,4 @@
+interface:
+  display_name: "InfHeartOS 本地桥"
+  short_description: "连接 Blender 场景，检查本地服务和令牌轮换后的自动重连"
+  default_prompt: "用 $infheartos-bridge 检查当前 Blender 的本地连接，先确认场景，暂不编辑。"
